@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIRTEL // Connection Monitor</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ff4d5e' d='M12 3C7 3 3 7 3 12h3a6 6 0 0 1 12 0h3c0-5-4-9-9-9zm0 6a3 3 0 0 0-3 3h6a3 3 0 0 0-3-3zm-1 4h2v8h-2z'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#05070d;--panel:#0b1020cc;--line:#1d2a47;--ink:#e6edf9;--mute:#7b8db0;--dim:#4f6188;--cyan:#22d3ee;--violet:#a78bfa;--ok:#34d399;--warn:#fbbf24;--bad:#ff4d5e;--mono:'SF Mono','JetBrains Mono',Consolas,Menlo,monospace}
+*{box-sizing:border-box}html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,'Segoe UI',Roboto,sans-serif;min-height:100vh;overflow-x:hidden}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% -10%,#2a1020 0%,transparent 60%),linear-gradient(transparent 0,#05070d 100%)}
+main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:22px 16px 80px}
+.mono{font-family:var(--mono)}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#3a0f1c,#1b1740);border:1px solid #7a2740;box-shadow:0 0 22px #ff4d5e33}
+.logo svg{width:22px;height:22px;fill:var(--bad);filter:drop-shadow(0 0 6px var(--bad))}
+h1{margin:0;font:700 17px var(--mono);letter-spacing:2px;color:#f3f8ff}h1 b{color:var(--bad)}h1 i{color:var(--dim);font-style:normal}
+.sub{font:12px var(--mono);color:var(--mute);margin-top:2px;display:flex;align-items:center;gap:8px}
+.live{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);animation:pulse 1.6s ease-in-out infinite}
+.live.busy{background:var(--warn);box-shadow:0 0 10px var(--warn);animation-duration:.6s}.live.off{background:var(--bad);box-shadow:0 0 10px var(--bad);animation:none}
+@keyframes pulse{50%{opacity:.35;transform:scale(.7)}}
+button{font:600 12px var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--ink);background:#101a33;border:1px solid #27385e;border-radius:9px;padding:9px 14px;cursor:pointer;transition:.15s;display:inline-flex;gap:8px;align-items:center;justify-content:center;white-space:nowrap}
+button:hover:not(:disabled){border-color:var(--cyan);box-shadow:0 0 14px #22d3ee33;transform:translateY(-1px)}
+button.primary{background:linear-gradient(135deg,#ff4d5e,#a78bfa);border-color:transparent;color:#12040a}
+button.sm{padding:5px 9px;font-size:11px}button:disabled{cursor:not-allowed;opacity:.75}
+button[data-state=loading]{pointer-events:none;color:var(--mute)}
+button[data-state=loading]::before{content:"";width:13px;height:13px;border-radius:50%;border:2px solid #ffffff30;border-top-color:var(--cyan);animation:spin .7s linear infinite}
+button.primary[data-state=loading]{color:#12040a}button.primary[data-state=loading]::before{border-color:#12040a40;border-top-color:#12040a}
+button[data-state=success]{background:#0d2a22!important;border-color:var(--ok)!important;color:var(--ok)!important;box-shadow:0 0 16px #34d39944!important}
+button[data-state=error]{background:#2a0f16!important;border-color:var(--bad)!important;color:var(--bad)!important;animation:shake .35s}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+input{font:13px var(--mono);color:var(--ink);background:#080d1a;border:1px solid #27385e;border-radius:8px;padding:8px 10px;width:100%;outline:none}
+input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #22d3ee22}
+label{display:block;font:11px var(--mono);color:var(--mute);letter-spacing:1px;text-transform:uppercase;margin:0 0 4px}
+.banner{border-radius:13px;padding:14px 18px;margin-bottom:14px;border:1px solid;display:flex;gap:14px;align-items:center;font-weight:600}
+.banner.ok{background:#0b2019;border-color:#1c5a43;color:var(--ok)}
+.banner.warn{background:#2a2108;border-color:#6b5514;color:var(--warn)}
+.banner.bad{background:#2a0f16;border-color:#7a2740;color:var(--bad);animation:glow 1.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 28px #ff4d5e55}}
+.banner small{display:block;font:400 12px var(--mono);color:var(--mute);margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.stat{position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px 16px;backdrop-filter:blur(8px)}
+.stat::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--c,var(--cyan)),transparent);background-size:200% 100%;animation:scan 3s linear infinite}
+@keyframes scan{to{background-position:-200% 0}}
+.stat b{display:block;font:700 26px var(--mono);color:var(--c,var(--cyan))}.stat span{font:11px var(--mono);color:var(--mute);letter-spacing:1.5px;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;margin-bottom:18px}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;backdrop-filter:blur(8px);overflow:hidden}
+.card.bad{border-color:#7a2740;box-shadow:0 0 24px #ff4d5e22}.card.off{opacity:.55}
+.card h3{margin:0 0 2px;font:700 15px var(--mono);color:#f3f8ff;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.addr{font-size:12px;color:var(--mute);margin-bottom:10px;min-height:36px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font:12px var(--mono);margin:8px 0}.kv span{color:var(--dim);display:block;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.pill{font:700 10px var(--mono);letter-spacing:1px;padding:3px 8px;border-radius:99px;border:1px solid}
+.pill.ok{color:var(--ok);border-color:#1c5a43;background:#0b2019}.pill.bad{color:var(--bad);border-color:#7a2740;background:#2a0f16}.pill.warn{color:var(--warn);border-color:#6b5514;background:#2a2108}.pill.mute{color:var(--mute);border-color:var(--line)}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px;backdrop-filter:blur(8px)}
+.sec h2{margin:0 0 12px;font:700 13px var(--mono);letter-spacing:2px;color:var(--cyan);text-transform:uppercase}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}.row{display:flex;gap:8px;align-items:end;margin-bottom:10px;flex-wrap:wrap}.row>div{flex:1;min-width:160px}
+table{width:100%;border-collapse:collapse;font:12px var(--mono)}th{color:var(--dim);text-align:left;font-weight:400;letter-spacing:1px;text-transform:uppercase;font-size:10px;padding:6px 8px;border-bottom:1px solid var(--line)}td{padding:7px 8px;border-bottom:1px solid #121b33}
+.scroll{overflow-x:auto}.mut{color:var(--mute);font-size:12px}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;flex-direction:column;gap:8px}
+.toast{background:#0b1020;border:1px solid var(--line);border-left:3px solid var(--cyan);border-radius:10px;padding:10px 14px;font:12px var(--mono);max-width:340px;animation:in .25s}
+.toast.ok{border-left-color:var(--ok)}.toast.err{border-left-color:var(--bad)}@keyframes in{from{transform:translateX(30px);opacity:0}}
+dialog{background:#0b1020;color:var(--ink);border:1px solid #27385e;border-radius:14px;padding:18px;width:min(460px,92vw)}dialog::backdrop{background:#000a}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<main>
+<header>
+  <div class="brand"><div class="logo"><svg viewBox="0 0 24 24"><path d="M12 3C7 3 3 7 3 12h3a6 6 0 0 1 12 0h3c0-5-4-9-9-9zm0 6a3 3 0 0 0-3 3h6a3 3 0 0 0-3-3zm-1 4h2v8h-2z"/></svg></div>
+  <div><h1><b>AIRTEL</b> <i>//</i> CONNECTION MONITOR</h1><div class="sub"><span id="dot" class="live off"></span><span id="subtxt">connecting…</span></div></div></div>
+  <button id="refresh" class="primary" data-label="Check now">Check now</button>
+</header>
+
+<div id="banner" class="banner ok"><div>…</div></div>
+<div class="stats" id="stats"></div>
+<div class="grid" id="grid"></div>
+
+<div class="sec"><h2>Invoices</h2><div class="scroll"><table><thead><tr><th>Invoice</th><th>Status</th><th>Due</th><th>Amount</th><th>Outstanding</th></tr></thead><tbody id="inv"></tbody></table></div><div class="mut" id="lastpaid" style="margin-top:8px"></div></div>
+
+<div class="two">
+  <div class="sec"><h2>Alert channels</h2>
+    <div class="row"><div><label>Test email – goes ONLY to this address</label><input id="testTo" placeholder="you@example.com"></div><button id="testMail" data-label="Send test">Send test</button></div>
+    <div class="row"><div><label>Telegram</label><div class="mut" id="tgInfo"></div></div><button id="tgLink" class="sm" data-label="Link chat">Link chat</button><button id="tgTest" class="sm" data-label="Test">Test</button></div>
+    <div class="mut" id="chInfo"></div></div>
+  <div class="sec"><h2>Settings</h2>
+    <div class="row"><div><label>Alert To</label><input id="sTo"></div></div>
+    <div class="row"><div><label>Always CC</label><input id="sCc" placeholder="a@x.com, b@x.com"></div></div>
+    <div class="row"><div><label>Check every (min)</label><input id="sInt" type="number" min="15" max="1440"></div><div><label>Remind days before due</label><input id="sRem" placeholder="5,2,0"></div><button id="saveSet" data-label="Save">Save</button></div></div>
+</div>
+
+<div class="sec"><h2>Alert log</h2><div class="scroll"><table><thead><tr><th>When</th><th>Kind</th><th>Subject</th><th>Email</th><th>Telegram</th></tr></thead><tbody id="log"></tbody></table></div></div>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="dform"><h3 class="mono" id="dtitle" style="margin:0 0 10px"></h3>
+  <div class="row"><div><label>Label (site name)</label><input id="dLabel"></div></div>
+  <div class="row"><div><label>Extra contacts (centre head emails, comma separated)</label><input id="dCont" placeholder="head@example.com"></div></div>
+  <div class="row"><label style="display:flex;gap:8px;align-items:center;margin:0"><input id="dMon" type="checkbox" style="width:auto"> monitor this line</label></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" id="dCancel" class="ghost">Cancel</button><button type="button" id="dSave" class="primary" data-label="Save">Save</button></div></form></dialog>
+<div id="toasts"></div>
+
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m,t){const d=document.createElement('div');d.className='toast '+(t||'');d.textContent=m;$('#toasts').append(d);setTimeout(()=>d.remove(),t==='err'?7000:4000)}
+async function api(m,u,b){const r=await fetch(u,{method:m,headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j}
+// button state machine: loading -> success/error -> idle; ignores clicks while busy
+async function run(btn,fn,okMsg){if(btn.dataset.state==='loading')return;const label=btn.dataset.label||btn.textContent;btn.dataset.state='loading';btn.disabled=true;btn.textContent='Working…';
+  try{const r=await fn();btn.dataset.state='success';btn.textContent='✓ Done';if(okMsg)toast(typeof okMsg==='function'?okMsg(r):okMsg,'ok');return r}
+  catch(e){btn.dataset.state='error';btn.textContent='✕ Failed';toast(e.message,'err')}
+  finally{setTimeout(()=>{btn.dataset.state='';btn.disabled=false;btn.textContent=label},1800)}}
+const ago=ts=>{if(!ts)return'never';const s=Math.max(0,(Date.now()-new Date(ts))/1000);return s<90?Math.round(s)+'s ago':s<5400?Math.round(s/60)+' min ago':s<172800?Math.round(s/3600)+' h ago':Math.round(s/86400)+' d ago'};
+const short=id=>String(id).replace(/_wifi$/,'');
+let S=null, fill=false;
+function render(s){S=s;
+  const run_=s.run||{},b=s.billing||{},cs=s.connections||[];
+  $('#dot').className='live '+(s.running?'busy':run_.ok===false?'off':'');
+  $('#subtxt').textContent=s.running?('checking… '+(s.phase||'')):run_.ok===false?('last check FAILED '+ago(run_.at)):('last check '+ago(run_.at)+' · every '+s.settings.intervalMin+' min');
+  // banner
+  const bn=$('#banner');let risk=null;
+  const unpaid=b.unpaid||[];
+  if(run_.ok===false){bn.className='banner bad';bn.innerHTML='<div>⚠ Cannot read Airtel portal – bills NOT being watched<small>'+esc(run_.error||'')+'</small></div>'}
+  else if(unpaid.length){const i=unpaid[0];bn.className='banner bad';bn.innerHTML='<div>⚡ Unpaid bill – disconnection risk<small>'+unpaid.map(x=>esc(x.id)+' · ₹'+x.outstanding.toLocaleString('en-IN')+' · due '+esc(x.due)+' ('+x.status+')').join(' | ')+'</small></div>'}
+  else if(b.pending){bn.className='banner warn';bn.innerHTML='<div>Billing needs attention<small>'+esc(b.summary||'')+'</small></div>'}
+  else if(b.checkedAt){bn.className='banner ok';bn.innerHTML='<div>✓ Payment is up to date – no disconnection risk<small>'+esc(b.lastPaid||'')+'</small></div>'}
+  else {bn.className='banner warn';bn.innerHTML='<div>Waiting for first check…</div>'}
+  // stats
+  const act=cs.filter(c=>/^active$/i.test(c.status)).length, open=cs.reduce((n,c)=>n+(c.openRequests||[]).length,0);
+  const next=(b.invoices||[]).map(i=>({...i,t:Date.parse(i.due)})).filter(i=>i.t>Date.now()-864e5).sort((a,b)=>a.t-b.t)[0];
+  const st=[['Connections',cs.length,'var(--cyan)'],['Active',act+' / '+cs.length,act===cs.length&&cs.length?'var(--ok)':'var(--bad)'],['Unpaid invoices',unpaid.length,unpaid.length?'var(--bad)':'var(--ok)'],['Open requests',open,open?'var(--warn)':'var(--ok)'],['Next due date',next?next.due:'—','var(--violet)'],['Monthly plans','₹'+cs.reduce((n,c)=>n+(Number(String(c.price||'').replace(/[^\d.]/g,''))||0),0).toLocaleString('en-IN'),'var(--cyan)']];
+  $('#stats').innerHTML=st.map(x=>'<div class="stat" style="--c:'+x[2]+'"><b>'+esc(x[1])+'</b><span>'+x[0]+'</span></div>').join('');
+  // cards
+  $('#grid').innerHTML=cs.map(c=>{const ok=/^active$/i.test(c.status),title=c.label||((c.address||'').split(',').slice(0,2).join(',')||short(c.id));
+    return '<div class="card '+(c.status&&!ok?'bad ':'')+(c.monitor===false?'off':'')+'"><h3><span>'+esc(title)+'</span><span class="pill '+(!c.status?'mute':ok?'ok':'bad')+'">'+esc(c.status||'PENDING')+'</span></h3>'
+    +'<div class="addr">'+esc(c.address||'')+'</div><div class="kv"><div><span>Connection</span>'+esc(short(c.id))+'</div><div><span>Plan price</span>'+esc(c.price||'—')+'</div><div><span>Speed</span>'+esc(c.speed||'—')+'</div><div><span>Open requests</span>'+((c.openRequests||[]).length||'0')+'</div></div>'
+    +'<div class="mut">'+esc((c.plan||'').replace(/_PKGTEL_\d+/,''))+'</div>'
+    +(c.lastRequest?'<div class="mut" style="margin-top:6px">Last request: '+esc(c.lastRequest.issue||c.lastRequest.caseType)+' · '+esc(c.lastRequest.status)+' · '+esc(c.lastRequest.raised)+'</div>':'')
+    +((c.contacts||[]).length?'<div class="mut" style="margin-top:6px">CC: '+esc(c.contacts.join(', '))+'</div>':'')
+    +(c.error?'<div class="mut" style="color:var(--bad);margin-top:6px">'+esc(c.error)+'</div>':'')
+    +'<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center"><span class="mut">checked '+ago(c.lastChecked)+'</span><button class="sm" data-edit="'+esc(c.id)+'">Edit</button></div></div>'}).join('')||'<div class="mut">No connections yet – first check is running.</div>';
+  // invoices
+  $('#inv').innerHTML=(b.invoices||[]).map(i=>'<tr><td>'+esc(i.id)+'</td><td><span class="pill '+(/^paid$/i.test(i.status)&&!i.outstanding?'ok':'bad')+'">'+esc(i.status)+'</span></td><td>'+esc(i.due)+'</td><td>₹'+i.amount.toLocaleString('en-IN')+'</td><td>₹'+i.outstanding.toLocaleString('en-IN')+'</td></tr>').join('')||'<tr><td colspan="5" class="mut">No invoices read yet</td></tr>';
+  $('#lastpaid').textContent=b.lastPaid?('Last payment: '+b.lastPaid):'';
+  // channels
+  const ch=s.channels;$('#tgInfo').textContent=ch.telegramLinked?'linked ✓':ch.telegramToken?'bot token set – message your bot, then press Link chat':'add TELEGRAM_BOT_TOKEN to .env';
+  $('#tgLink').style.display=ch.telegramToken&&!ch.telegramLinked?'':'none';$('#tgTest').style.display=ch.telegramLinked?'':'none';
+  $('#chInfo').textContent='Email: '+(ch.smtp?'SMTP ready':'SMTP not configured')+' · alerts go to '+(s.settings.alertTo||'—')+(s.settings.alertCc?' (CC '+s.settings.alertCc+')':'');
+  if(!fill){fill=true;$('#sTo').value=s.settings.alertTo;$('#sCc').value=s.settings.alertCc;$('#sInt').value=s.settings.intervalMin;$('#sRem').value=s.settings.remindDays}
+  // log
+  $('#log').innerHTML=(s.events||[]).map(e=>'<tr><td>'+ago(e.ts)+'</td><td>'+esc(e.kind)+'</td><td>'+esc(e.subject)+'<div class="mut">to '+esc((e.to||[]).join(', '))+((e.cc||[]).length?' · cc '+esc(e.cc.join(', ')):'')+'</div></td><td><span class="pill '+(e.email==='sent'?'ok':e.email==='failed'?'bad':'mute')+'">'+esc(e.email)+'</span></td><td><span class="pill '+(e.telegram==='sent'?'ok':e.telegram==='failed'?'bad':'mute')+'">'+esc(e.telegram)+'</span></td></tr>').join('')||'<tr><td colspan="5" class="mut">No alerts sent yet – that is good news.</td></tr>';
+}
+async function load(){try{render(await api('GET','/api/state'))}catch(e){$('#dot').className='live off';$('#subtxt').textContent='server unreachable'}}
+$('#refresh').onclick=e=>run(e.currentTarget,async()=>{await api('POST','/api/refresh');for(let i=0;i<90;i++){await new Promise(r=>setTimeout(r,2500));const s=await api('GET','/api/state');render(s);if(!s.running){if(s.run.ok===false)throw new Error(s.run.error||'Check failed');return s}}throw new Error('Still running – check back later')},'Check finished');
+$('#testMail').onclick=e=>run(e.currentTarget,()=>api('POST','/api/test-email',{to:$('#testTo').value}).then(r=>{load();return r}),r=>'Test email sent to '+r.to);
+$('#tgLink').onclick=e=>run(e.currentTarget,()=>api('POST','/api/telegram/link').then(r=>{load();return r}),r=>'Linked to '+r.chat);
+$('#tgTest').onclick=e=>run(e.currentTarget,()=>api('POST','/api/test-telegram'),'Telegram test sent');
+$('#saveSet').onclick=e=>run(e.currentTarget,()=>api('PUT','/api/settings',{alertTo:$('#sTo').value,alertCc:$('#sCc').value,intervalMin:$('#sInt').value,remindDays:$('#sRem').value}).then(r=>{fill=false;load();return r}),'Settings saved');
+let editId=null;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(!b)return;const c=S.connections.find(x=>x.id===b.dataset.edit);editId=c.id;$('#dtitle').textContent='Edit '+short(c.id);$('#dLabel').value=c.label||'';$('#dCont').value=(c.contacts||[]).join(', ');$('#dMon').checked=c.monitor!==false;$('#dlg').showModal()});
+$('#dCancel').onclick=()=>$('#dlg').close();
+$('#dSave').onclick=e=>run(e.currentTarget,()=>api('PATCH','/api/connections/'+encodeURIComponent(editId),{label:$('#dLabel').value,contacts:$('#dCont').value,monitor:$('#dMon').checked}).then(r=>{$('#dlg').close();load();return r}),'Saved');
+// electric background
+(function(){const c=$('#bg'),x=c.getContext('2d');let w,h,P=[];const rs=()=>{w=c.width=innerWidth;h=c.height=innerHeight;P=Array.from({length:Math.min(60,w/22|0)},()=>({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35}))};rs();addEventListener('resize',rs);
+ (function f(){x.clearRect(0,0,w,h);for(const p of P){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1}
+ for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const d=Math.hypot(P[i].x-P[j].x,P[i].y-P[j].y);if(d<130){x.strokeStyle='rgba(255,77,94,'+(.16*(1-d/130))+')';x.beginPath();x.moveTo(P[i].x,P[i].y);x.lineTo(P[j].x,P[j].y);x.stroke()}}
+ x.fillStyle='rgba(167,139,250,.5)';for(const p of P){x.beginPath();x.arc(p.x,p.y,1.4,0,7);x.fill()}requestAnimationFrame(f)})()})();
+load();setInterval(load,15000);
+</script>
+</body>
+</html>

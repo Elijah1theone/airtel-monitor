@@ -1,0 +1,20 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: airtel
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?set MONGO_PASSWORD in .env}
+    volumes: ["airtel-mongo-data:/data/db"]
+    # not published to the host; reachable only by the monitor container
+  monitor:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MONGO_URL: mongodb://airtel:${MONGO_PASSWORD}@mongo:27017/?authSource=admin
+      HOST: 0.0.0.0
+    depends_on: [mongo]
+    ports: ["127.0.0.1:3001:3001"]
+volumes:
+  airtel-mongo-data:

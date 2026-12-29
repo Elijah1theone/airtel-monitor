@@ -1,0 +1,10 @@
+{
+  "name": "airtel-monitor",
+  "version": "1.0.0",
+  "description": "Airtel Business connection, billing and disconnection-risk monitor with dashboard, email and Telegram alerts",
+  "main": "src/server.js",
+  "scripts": { "start": "node src/server.js" },
+  "license": "MIT",
+  "dependencies": { "express": "^5.3.0", "mongodb": "^7.10.1", "nodemailer": "^10.6.8", "playwright": "^1.66.1" },
+  "engines": { "node": ">=20" }
+}
